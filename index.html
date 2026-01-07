@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro de Troqueles — MASTERLITHO</title>
+  <style>
+    :root{--bg:#f7f7fb;--text:#111827;--muted:#6b7280;--panel:#ffffff;--line:#e5e7eb;--accent:#2563eb;--radius:16px;--radius-sm:12px;--shadow:0 10px 30px rgba(0,0,0,.06)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+    header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(160%) blur(8px);background:rgba(255,255,255,.8);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:14px}
+    header h1{font-size:18px;margin:0}
+    header .badge{background:#eef2ff;color:#3730a3;padding:4px 10px;border:1px solid #c7d2fe;border-radius:999px;font-size:12px}
+    main{max-width:1200px;margin:28px auto;padding:0 16px 60px;display:grid;grid-template-columns:1fr;gap:24px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card h2{margin:0 0 14px;font-size:18px}
+    .card .body{padding:20px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,select,textarea{width:100%;background:#fff;color:var(--text);border:1px solid #d1d5db;border-radius:var(--radius-sm);padding:14px;font-size:15px}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+    textarea{min-height:88px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row-1{display:grid;grid-template-columns:1fr;gap:12px}
+    .dim-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .dim-wrap input{padding:16px;font-size:16px}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .btn{border:1px solid #d1d5db;background:#fff;color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.danger{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+    .btn.ghost{background:#f3f4f6}
+    .filters{display:grid;grid-template-columns:1fr 160px;gap:12px;align-items:end}
+    table{width:100%;border-collapse:collapse}
+    thead th{font-size:13px;text-align:left;color:#111827;padding:8px 10px;border-bottom:2px solid var(--line);font-weight:bold}
+    tbody tr{background:#fff;border-bottom:1px solid var(--line)}
+    tbody tr td{padding:12px 10px;vertical-align:top;max-width:280px;word-wrap:break-word}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px}
+    .toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:var(--shadow);display:none}
+    .toast.show{display:block}
+    .toast.error{background:#991b1b}
+    .status{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+    .status.ok{background:#ecfdf5;color:#065f46}
+    .status.bad{background:#fee2e2;color:#991b1b}
+  </style>
+</head>
+<body>
+<header><h1>Registro de Troqueles</h1><span class="badge">App local (IndexedDB)</span></header>
+<main>
+<section class="card"><div class="body"><h2 id="form-title">Nuevo artículo</h2><form id="form-articulo">
+  <div class="row">
+    <input id="id" type="hidden"/>
+    <div><label for="fechaRegistro">Fecha</label><input id="fechaRegistro" type="date" required/></div>
+  </div>
+  <div class="row">
+    <div><label for="cliente">Cliente</label><input id="cliente" required/></div>
+    <div><label for="maquina">Máquina</label><select id="maquina" required><option value="">Seleccione…</option><option value="YOKO">YOKO</option><option value="CILINDRICA">CILÍNDRICA</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="departamento">Departamento</label>
+      <select id="departamento" required>
+        <option value="">Seleccione…</option>
+        <option value="OFFSET">OFFSET</option>
+        <option value="DIGITAL">DIGITAL</option>
+      </select>
+    </div>
+  </div>
+  <div class="row-1"><div><label for="descripcion">Descripción</label><textarea id="descripcion" required></textarea></div></div>
+  <div class="row">
+    <div><label>Caja abierta (mm)</label><div class="dim-wrap"><input id="abiertoHoriz" placeholder="Horizontal" type="number"/><input id="abiertoVert" placeholder="Vertical" type="number"/></div></div>
+    <div><label>Caja cerrada (mm)</label><div class="dim-wrap"><input id="cerradoL" placeholder="Largo" type="number"/><input id="cerradoA" placeholder="Ancho" type="number"/><input id="cerradoH" placeholder="Alto" type="number"/></div></div>
+  </div>
+  <div class="row-1"><div><label for="pdfUrl">URL dibujo (PDF)</label><input id="pdfUrl" placeholder="https://…/dibujo.pdf"/></div></div>
+  <div class="btns"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" id="btn-limpiar">Limpiar</button><button class="btn" type="button" id="btn-cancelar" style="display:none">Cancelar edición</button></div>
+</form></div></section>
+<section class="card"><div class="body"><h2>Artículos registrados</h2>
+  <div class="filters"><div><label>Búsqueda</label><input id="q"/></div><div><label>Máquina</label><select id="f-maquina"><option value="">Todas</option><option value="YOKO">YOKO</option><option value="CILINDRICA">CILÍNDRICA</option></select></div></div>
+  <div class="toolbar"><div id="contador">0 registros</div></div>
+  <table><thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Máquina</th><th>Departamento</th><th>Abierta (H×V)</th><th>Cerrada (L×A×H)</th><th>Estado</th><th>Fecha</th><th>PDF</th><th>Acciones</th></tr></thead><tbody id="tbody"></tbody></table>
+</div></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);let db;const DB_NAME='troquelesDB',DB_VER=13;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('articulos'))db.createObjectStore('articulos',{keyPath:'id'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)})}
+function tx(n,m='readonly'){return db.transaction(n,m)}
+async function ensureDB(){if(db) return;await openDB()}
+async function putArticulo(a){await ensureDB();return new Promise((res,rej)=>{const t=tx(['articulos'],'readwrite');t.objectStore('articulos').put(a);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function getAllArticulos(){await ensureDB();return new Promise((res,rej)=>{const t=tx(['articulos']);const r=t.objectStore('articulos').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+async function getArticulo(id){await ensureDB();return new Promise((res,rej)=>{const t=tx(['articulos']);const r=t.objectStore('articulos').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
+async function deleteArticulo(id){await ensureDB();return new Promise((res,rej)=>{const t=tx(['articulos'],'readwrite');t.objectStore('articulos').delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function getMeta(k){await ensureDB();return new Promise((res,rej)=>{const r=tx(['meta']).objectStore('meta').get(k);r.onsuccess=()=>res(r.result?.value);r.onerror=()=>rej(r.error)})}
+async function setMeta(k,v){await ensureDB();return new Promise((res,rej)=>{const t=tx(['meta'],'readwrite');t.objectStore('meta').put({key:k,value:v});t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+
+function pad(n,s){n=String(n);return n.length>=s?n:'0'.repeat(s-n.length)+n}
+const MACHINE_CFG={YOKO:{prefix:'YOKO-',pad:4},CILINDRICA:{prefix:'CILIN-',pad:4}};
+async function nextId(machine){const cfg=MACHINE_CFG[machine];if(!cfg)return '';const key='seq:'+machine;let c=await getMeta(key)||0;c++;await setMeta(key,c);return cfg.prefix+pad(c,cfg.pad)}
+
+function showToast(m,type='info'){const t=$('#toast');t.textContent=m;t.className='toast show'+(type==='error'?' error':'');setTimeout(()=>t.classList.remove('show'),2000)}
+let editingId=null;
+
+async function render(){const list=await getAllArticulos();const q=$('#q').value.toLowerCase();const fm=$('#f-maquina').value;let f=list.filter(it=>{if(q&&! (it.id+it.cliente+it.descripcion).toLowerCase().includes(q))return false;if(fm&&it.maquina!==fm)return false;return true});
+f.sort((a,b)=>{const getNum=id=>{const m=id.match(/-(\d+)$/);return m?parseInt(m[1]):0};if(a.maquina===b.maquina){return getNum(a.id)-getNum(b.id)}return a.maquina.localeCompare(b.maquina)});
+$('#contador').textContent=f.length+' registro'+(f.length!==1?'s':'');const tb=$('#tbody');tb.innerHTML='';for(const it of f){const tr=document.createElement('tr');const openHV=(it.abiertoHV&&(it.abiertoHV.horizontal||it.abiertoHV.vertical))?`${(it.abiertoHV.horizontal??'-')}×${(it.abiertoHV.vertical??'-')}`:'—';const closed=(it.cerrado&&(it.cerrado.largo||it.cerrado.ancho||it.cerrado.alto))?`${(it.cerrado.largo??'-')}×${(it.cerrado.ancho??'-')}×${(it.cerrado.alto??'-')}`:'—';const estado=it.estado||'BUENO';const estadoHtml=`<span class="status ${estado==='BUENO'?'ok':'bad'}" data-id="${it.id}">${estado[0]}${estado.slice(1).toLowerCase()}</span>`;tr.innerHTML=`<td>${it.id}</td><td>${it.cliente}</td><td>${it.descripcion}</td><td>${it.maquina}</td><td>${it.departamento||'—'}</td><td>${openHV}</td><td>${closed}</td><td>${estadoHtml}</td><td>${it.fechaRegistro}</td><td>${it.pdfUrl?'<a href="'+it.pdfUrl+'" target="_blank">Ver</a>':'—'}</td><td><button class="btn" data-act="edit" data-id="${it.id}">Editar</button> <button class="btn danger" data-act="del" data-id="${it.id}">Eliminar</button></td>`;tb.appendChild(tr)}}
+
+$('#form-articulo').addEventListener('submit',async e=>{e.preventDefault();const maquina=$('#maquina').value;let id=$('#id').value||await nextId(maquina);const art={id,cliente:$('#cliente').value,descripcion:$('#descripcion').value,maquina,departamento:$('#departamento').value,estado:'BUENO',fechaRegistro:$('#fechaRegistro').value,pdfUrl:$('#pdfUrl').value,abiertoHV:{horizontal:$('#abiertoHoriz').value?Number($('#abiertoHoriz').value):null,vertical:$('#abiertoVert').value?Number($('#abiertoVert').value):null},cerrado:{largo:$('#cerradoL').value?Number($('#cerradoL').value):null,ancho:$('#cerradoA').value?Number($('#cerradoA').value):null,alto:$('#cerradoH').value?Number($('#cerradoH').value):null}};await putArticulo(art);showToast(editingId?'Cambios guardados':'Guardado');editingId=null;$('#btn-cancelar').style.display='none';$('#form-title').textContent='Nuevo artículo';render();e.target.reset();})
+$('#btn-limpiar').addEventListener('click',()=>{$('#form-articulo').reset();editingId=null;$('#btn-cancelar').style.display='none';$('#form-title').textContent='Nuevo artículo';});
+$('#btn-cancelar').addEventListener('click',()=>{$('#form-articulo').reset();editingId=null;$('#btn-cancelar').style.display='none';$('#form-title').textContent='Nuevo artículo';});
+$('#q').addEventListener('input',render);$('#f-maquina').addEventListener('change',render);
+
+// Cambiar estado en tabla o editar/eliminar
+$('#tbody').addEventListener('click',async e=>{
+  const el=e.target;
+  if(el.classList.contains('status')){
+    const id=el.getAttribute('data-id');
+    const list=await getAllArticulos();
+    const it=list.find(x=>x.id===id);
+    if(!it) return;
+    let next='BUENO';
+    if(it.estado==='BUENO') next='MALO';
+    else if(it.estado==='MALO') next='REPARAR';
+    else next='BUENO';
+    it.estado=next;
+    await putArticulo(it);
+    render();
+  }
+  if(el.dataset.act==='edit'){
+    const id=el.dataset.id;
+    const it=await getArticulo(id);
+    if(!it) return;
+    editingId=id;
+    $('#form-title').textContent='Editando artículo';
+    $('#id').value=it.id;
+    $('#fechaRegistro').value=it.fechaRegistro;
+    $('#cliente').value=it.cliente;
+    $('#maquina').value=it.maquina;
+    $('#departamento').value=it.departamento;
+    $('#descripcion').value=it.descripcion;
+    $('#abiertoHoriz').value=it.abiertoHV?.horizontal??'';
+    $('#abiertoVert').value=it.abiertoHV?.vertical??'';
+    $('#cerradoL').value=it.cerrado?.largo??'';
+    $('#cerradoA').value=it.cerrado?.ancho??'';
+    $('#cerradoH').value=it.cerrado?.alto??'';
+    $('#pdfUrl').value=it.pdfUrl||'';
+    $('#btn-cancelar').style.display='inline-block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(el.dataset.act==='del'){
+    if(confirm('¿Eliminar este registro?')){
+      const id=el.dataset.id;
+      await deleteArticulo(id);
+      showToast('Registro eliminado','error');
+      if(editingId===id){
+        editingId=null;
+        $('#form-articulo').reset();
+        $('#btn-cancelar').style.display='none';
+        $('#form-title').textContent='Nuevo artículo';
+      }
+      render();
+    }
+  }
+});
+
+(async()=>{await ensureDB();render()})();
+</script>
+</body>
+</html>
